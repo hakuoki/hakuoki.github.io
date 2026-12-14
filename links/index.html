@@ -1,0 +1,1261 @@
+<!DOCTYPE html><html lang="zh-CN" class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode="fullscreen" style="--configHue: 250;--page-width: 112rem;--banner-height-home: 65vh;--banner-height: 35vh;" data-astro-cid-ju4pidww><head><meta charset="UTF-8"><title>友链漫游舱 - Hakuoki</title><meta name="description" content="穿过友链隧道，随机访问一位正在写作的朋友。"><link rel="canonical" href="https://hakuoki.github.io/links/"><meta name="keywords" content="Hakuoki, Astro, ACGN, 博客, 技术博客"><meta name="author" content="Hakuoki"><meta property="og:site_name" content="Hakuoki"><meta property="og:url" content="https://hakuoki.github.io/links/"><meta property="og:title" content="友链漫游舱 - Hakuoki"><meta property="og:description" content="穿过友链隧道，随机访问一位正在写作的朋友。"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://hakuoki.github.io/links/"><meta name="twitter:title" content="友链漫游舱 - Hakuoki"><meta name="twitter:description" content="穿过友链隧道，随机访问一位正在写作的朋友。"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v7.3.5"><link rel="preload" as="image" href="/assets/images/personal/main-wallpaper.jpg" fetchpriority="high"><link rel="icon" href="/favicon/hakuoki-512.png" sizes="512x512"><link rel="icon" href="/favicon/hakuoki-192.png" sizes="192x192"><link rel="icon" href="/favicon/hakuoki-180.png" sizes="180x180"><link rel="icon" href="/favicon/hakuoki-32.png" sizes="32x32"><!-- 为特定域名的图片添加 referrerpolicy 以解决 403 问题 --><script>(function(){const noReferrerDomains = "[\"*.hdslb.com\",\"*.bilibili.com\"]";
+
+        (function() {
+          const domains = JSON.parse(noReferrerDomains);
+
+          // 域名匹配函数，支持通配符
+          function matchesDomain(urlStr, patterns) {
+            try {
+              const urlObj = new URL(urlStr);
+              const hostname = urlObj.hostname;
+
+              return patterns.some(function(pattern) {
+                const regexPattern = pattern.replace(/\./g, '\\.').replace(/\*/g, '.*');
+                const regex = new RegExp('^' + regexPattern + '$');
+                return regex.test(hostname);
+              });
+            } catch (e) {
+              return false;
+            }
+          }
+
+          // 处理单个图片元素
+          function processImage(img) {
+            if (!img.src || img.hasAttribute('referrerpolicy')) return;
+
+            if (matchesDomain(img.src, domains)) {
+              img.setAttribute('referrerpolicy', 'no-referrer');
+            }
+          }
+
+          // 立即处理页面上的所有图片
+          document.querySelectorAll('img').forEach(processImage);
+
+          // 使用 MutationObserver 监听动态加载的图片
+          const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+              mutation.addedNodes.forEach(function(node) {
+                if (node.nodeName === 'IMG') {
+                  processImage(node);
+                }
+                if (node.querySelectorAll) {
+                  node.querySelectorAll('img').forEach(processImage);
+                }
+              });
+            });
+          });
+
+          observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true
+          });
+        })();
+      })();</script><!-- Set the theme before the page is rendered to avoid a flash --><script>(function(){const BANNER_HEIGHT_EXTEND = 30;
+const PAGE_WIDTH = 100;
+const configHue = 250;
+const defaultMode = "system";
+const defaultWallpaperMode = "fullscreen";
+const isWallpaperSwitchable = true;
+const darkTheme = "one-dark-pro";
+const lightTheme = "one-light";
+const baseUrl = "/";
+const cardTransparentOpacity = 0.5;
+
+      // 主题初始化 - 与setting-utils.ts保持一致
+      const LIGHT_MODE = "light";
+      const DARK_MODE = "dark";
+      const SYSTEM_MODE = "system";
+
+      // 获取存储的主题，如果没有则使用默认值
+      const theme = localStorage.getItem("theme") || defaultMode;
+
+      // 获取系统主题
+      function getSystemTheme() {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? DARK_MODE
+          : LIGHT_MODE;
+      }
+
+      // 解析主题（如果是system模式，则获取系统主题）
+      function resolveTheme(themeValue) {
+        if (themeValue === SYSTEM_MODE) {
+          return getSystemTheme();
+        }
+        return themeValue;
+      }
+
+      const resolvedTheme = resolveTheme(theme);
+      const isDark = resolvedTheme === DARK_MODE;
+
+      // 应用主题
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+
+      // Set the theme for Expressive Code
+      document.documentElement.setAttribute(
+        "data-theme",
+        isDark ? darkTheme : lightTheme
+      );
+
+      // Load the hue from local storage
+      const hue = localStorage.getItem("hue") || configHue;
+      document.documentElement.style.setProperty("--hue", hue);
+
+      // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
+      const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
+      const parsedCardOpacity = storedCardOpacity === null ? NaN : Number.parseFloat(storedCardOpacity);
+      const resolvedCardOpacity = Number.isFinite(parsedCardOpacity)
+        ? Math.min(1, Math.max(0, parsedCardOpacity))
+        : cardTransparentOpacity;
+      document.documentElement.style.setProperty("--card-transparent-opacity", String(resolvedCardOpacity));
+
+      // calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
+      // 使用更准确的窗口高度计算
+      function calculateBannerHeightExtend() {
+        let offset = Math.floor(
+          window.innerHeight * (BANNER_HEIGHT_EXTEND / 100)
+        );
+        offset = offset - (offset % 4);
+        document.documentElement.style.setProperty(
+          "--banner-height-extend",
+          `${offset}px`
+        );
+      }
+
+      // 立即设置初始值
+      calculateBannerHeightExtend();
+
+      // 在下一帧重新计算精确值（仅在值变化时更新，避免闪烁）
+      requestAnimationFrame(() => {
+        const oldValue = parseInt(
+          document.documentElement.style.getPropertyValue(
+            "--banner-height-extend"
+          )
+        );
+        calculateBannerHeightExtend();
+        const newValue = parseInt(
+          document.documentElement.style.getPropertyValue(
+            "--banner-height-extend"
+          )
+        );
+        // 如果值变化了，再更新一次确保准确
+        if (Math.abs(oldValue - newValue) > 4) {
+          // 如果有明显变化，延迟一帧再更新，避免闪烁
+          requestAnimationFrame(calculateBannerHeightExtend);
+        }
+      });
+
+      // 初始化壁纸模式 - 在页面渲染前应用
+      const WALLPAPER_BANNER = "banner";
+      const WALLPAPER_FULLSCREEN = "fullscreen";
+      const WALLPAPER_OVERLAY = "overlay";
+      const WALLPAPER_NONE = "none";
+      const wallpaperMode = isWallpaperSwitchable
+        ? localStorage.getItem("wallpaperMode") || defaultWallpaperMode
+        : defaultWallpaperMode;
+
+      // 设置data-wallpaper-mode属性
+      document.documentElement.setAttribute(
+        "data-wallpaper-mode",
+        wallpaperMode
+      );
+
+      // 立即执行函数来处理DOM
+      (function applyWallpaperMode() {
+        // 使用 requestAnimationFrame 确保在下一帧之前执行
+        requestAnimationFrame(function () {
+          // 根据模式隐藏显示对应元素
+          if (
+            wallpaperMode === WALLPAPER_NONE ||
+            wallpaperMode === WALLPAPER_OVERLAY ||
+            wallpaperMode === WALLPAPER_FULLSCREEN
+          ) {
+            // 隐藏横幅
+            if (document.body) {
+              document.body.classList.remove("enable-banner");
+              document.body.classList.add("no-banner-layout");
+            }
+          } else {
+            if (document.body) {
+              document.body.classList.add("enable-banner");
+              document.body.classList.remove("no-banner-layout");
+            }
+          }
+
+          // 全屏透明模式
+          if (wallpaperMode === WALLPAPER_OVERLAY) {
+            if (document.body) {
+              document.body.classList.add("wallpaper-transparent");
+            }
+          } else {
+            if (document.body) {
+              document.body.classList.remove("wallpaper-transparent");
+            }
+          }
+
+          // 处理wallpaper-wrapper的显示
+          const wallpaperWrapper = document.getElementById("wallpaper-wrapper");
+
+          // 检查当前是否为首页
+          const isHomePage =
+            window.location.pathname === baseUrl ||
+            (baseUrl !== '/' && window.location.pathname === baseUrl.replace(/\/$/, '')) ||
+            window.location.pathname === "/";
+
+          if (wallpaperMode === WALLPAPER_OVERLAY) {
+            // 全屏壁纸透明模式：切换为 overlay 显示
+            if (wallpaperWrapper) {
+              wallpaperWrapper.classList.add("wallpaper-overlay");
+              wallpaperWrapper.style.display = "block";
+              wallpaperWrapper.classList.remove("hidden", "opacity-0", "mobile-hide-banner");
+              wallpaperWrapper.classList.add("opacity-100");
+              wallpaperWrapper.style.top = "";
+            }
+          } else if (wallpaperMode === WALLPAPER_FULLSCREEN) {
+            // 全屏壁纸模式：切换为全屏壁纸显示
+            if (wallpaperWrapper) {
+              wallpaperWrapper.classList.remove("wallpaper-overlay");
+              wallpaperWrapper.classList.add("wallpaper-fullscreen");
+              const isMobile = window.innerWidth < 1024;
+              // 移动端非首页时隐藏壁纸（与横幅模式一致）
+              if (isMobile && !isHomePage) {
+                wallpaperWrapper.style.display = "none";
+                wallpaperWrapper.classList.add("mobile-hide-banner");
+              } else {
+                wallpaperWrapper.style.display = "block";
+                wallpaperWrapper.classList.remove("hidden", "opacity-0", "mobile-hide-banner");
+                wallpaperWrapper.classList.add("opacity-100");
+              }
+              wallpaperWrapper.style.top = "";
+            }
+          } else if (wallpaperMode === WALLPAPER_NONE) {
+            // 纯色背景：隐藏壁纸
+            if (wallpaperWrapper) {
+              wallpaperWrapper.style.display = "none";
+              wallpaperWrapper.classList.add("hidden", "opacity-0");
+            }
+          } else {
+            // banner模式：以 banner 方式显示
+            if (wallpaperWrapper) {
+              wallpaperWrapper.classList.remove("wallpaper-overlay");
+              wallpaperWrapper.classList.remove("wallpaper-fullscreen");
+              const isMobile = window.innerWidth < 1024;
+              // 移动端非首页时隐藏banner（初始状态直接隐藏，不需要动画）
+              // 桌面端始终显示banner
+              if (isMobile && !isHomePage) {
+                wallpaperWrapper.style.display = "none";
+                wallpaperWrapper.classList.add("mobile-hide-banner");
+              } else {
+                wallpaperWrapper.style.display = "block";
+                wallpaperWrapper.classList.remove("mobile-hide-banner");
+              }
+            }
+          }
+
+          // 处理主内容区域位置
+          const mainContentWrapper = document.querySelector(
+            ".w-full.z-30.pointer-events-none"
+          );
+          if (mainContentWrapper) {
+            // 初始化期间禁用过渡动画，防止内容位置跳动
+            mainContentWrapper.style.setProperty("transition", "none", "important");
+            const isMobile = window.innerWidth < 1024;
+            // 只在移动端非首页时调整主内容位置
+            if (isMobile && !isHomePage) {
+              mainContentWrapper.classList.add("mobile-main-no-banner");
+            } else {
+              mainContentWrapper.classList.remove("mobile-main-no-banner");
+            }
+            // 全屏壁纸模式：用 relative 定位让内容紧跟壁纸（移动端非首页除外，壁纸已隐藏）
+            const isMobileNonHome = window.innerWidth < 1024 && !isHomePage;
+            if (wallpaperMode === WALLPAPER_FULLSCREEN && !isMobileNonHome) {
+              mainContentWrapper.style.position = "relative";
+              mainContentWrapper.style.top = "0";
+              mainContentWrapper.style.zIndex = "30";
+              mainContentWrapper.style.setProperty("margin-top", "1rem", "important");
+            } else if (isMobile && isHomePage && (wallpaperMode === WALLPAPER_BANNER || wallpaperMode === undefined)) {
+              // 移动端横幅模式首页：清除 inline top，让 CSS 响应式规则生效
+              mainContentWrapper.style.removeProperty("top");
+              mainContentWrapper.style.position = "";
+              mainContentWrapper.style.zIndex = "";
+              mainContentWrapper.style.setProperty("margin-top", "0", "important");
+            } else if (isMobileNonHome) {
+              mainContentWrapper.style.setProperty("top", "5.5rem", "important");
+              mainContentWrapper.style.position = "";
+              mainContentWrapper.style.zIndex = "";
+              mainContentWrapper.style.setProperty("margin-top", "0", "important");
+            } else if (wallpaperMode === WALLPAPER_BANNER && !isHomePage) {
+              // 桌面端横幅模式非首页：与首页相同定位（保留grid transform）
+              mainContentWrapper.style.setProperty("top", "calc(var(--banner-height) - 3.5rem)", "important");
+              mainContentWrapper.style.position = "";
+              mainContentWrapper.style.zIndex = "";
+              mainContentWrapper.style.setProperty("margin-top", "0", "important");
+            }
+            // 定位完成后显示主内容（初始CSS规则会隐藏，防止壁纸初始化前闪烁）
+            mainContentWrapper.style.visibility = "visible";
+            // 延迟恢复过渡动画，确保位置已生效
+            requestAnimationFrame(() => {
+              mainContentWrapper.style.removeProperty("transition");
+            });
+          }
+
+          // 处理 banner homeText 元素；全屏主页使用独立的自定义主页卡片
+          const bannerTextOverlay = document.querySelector(
+            ".banner-home-text-overlay"
+          );
+          if (bannerTextOverlay) {
+            const isHomePage =
+              window.location.pathname === baseUrl || 
+              (baseUrl !== '/' && window.location.pathname === baseUrl.replace(/\/$/, '')) ||
+              window.location.pathname === "/";
+            if (wallpaperMode === WALLPAPER_BANNER && isHomePage) {
+              bannerTextOverlay.classList.remove("hidden");
+            } else {
+              bannerTextOverlay.classList.add("hidden");
+            }
+          }
+        });
+      })();
+
+      // 初始化水波纹动画状态 - 在 html 元素上设置属性，CSS 会立即生效
+      (function applyWavesEnabled() {
+        const wavesEnabled = localStorage.getItem("wavesEnabled");
+        if (wavesEnabled !== null) {
+          document.documentElement.setAttribute("data-waves-enabled", wavesEnabled);
+        }
+      })();
+
+      // 初始化渐变过渡状态 - 在 html 元素上设置属性，CSS 会立即生效
+      (function applyGradientEnabled() {
+        const gradientEnabled = localStorage.getItem("gradientEnabled");
+        if (gradientEnabled !== null) {
+          document.documentElement.setAttribute("data-gradient-enabled", gradientEnabled);
+        }
+      })();
+
+      // 初始化横幅标题显示状态 - 在 html 元素上设置属性，CSS 会立即生效
+      (function applyBannerTitleEnabled() {
+        const bannerTitleEnabled = localStorage.getItem("bannerTitleEnabled");
+        if (bannerTitleEnabled !== null) {
+          document.documentElement.setAttribute("data-banner-title-enabled", bannerTitleEnabled);
+        }
+      })();
+    })();</script><!-- defines global css variables. This will be applied to <html> <body> and some other elements idk why --><link rel="alternate" type="application/rss+xml" title="Hakuoki" href="https://hakuoki.github.io/rss.xml"><!-- Font Setup (Astro Font API) --><script>
+	(() => {
+		const storageKey = "firefly-font-mode";
+		const savedMode = localStorage.getItem(storageKey);
+		const mode = savedMode === "original" ? "original" : "wenkai";
+		document.documentElement.dataset.fontMode = mode;
+	})();
+</script><style>@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/e70a827eab363c9f.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:300;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/7d97a094b2992eb9.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/76639d3f18892769.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/31d59d0c0293d989.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:700;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/e139c8ab36dd04de.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:300;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/2f55cbb1670d828c.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:400;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/af61eff3784af642.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:500;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0";src:url("/_astro/fonts/ecd5eea0c65ab391.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:700;font-style:normal;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:300;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:91.6704%;ascent-override:126.5403%;descent-override:31.4169%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:300;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:98.6988%;ascent-override:117.5293%;descent-override:29.1797%;line-gap-override:0%;}@font-face{font-family:"Zen Maru Gothic-20da1854feb236c0 fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:91.6704%;ascent-override:126.5403%;descent-override:31.4169%;line-gap-override:0%;}:root{--font-zen-maru-gothic:"Zen Maru Gothic-20da1854feb236c0","Zen Maru Gothic-20da1854feb236c0 fallback: Arial","Zen Maru Gothic-20da1854feb236c0 fallback: Arial Bold",sans-serif;}</style><style>@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/53059e6649c64ba1.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:300;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/1b7f9e9ed1336270.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/3f8081bd89774a0a.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:500;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/a28d76808fe0f5dc.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:600;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/ee66efa4349e81bf.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:700;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/c42412144c875959.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:300;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/cccec1570ef7c1fe.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:400;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/fa39668b1cee68bd.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:500;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/887d2983c771af0d.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:600;font-style:normal;}@font-face{font-family:Inter-bab5275136dc0807;src:url("/_astro/fonts/0bd30ae0f69fed7e.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:700;font-style:normal;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:300;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:97.6602%;ascent-override:99.196%;descent-override:24.699%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:300;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:105.1479%;ascent-override:92.1322%;descent-override:22.9402%;line-gap-override:0%;}@font-face{font-family:"Inter-bab5275136dc0807 fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:97.6602%;ascent-override:99.196%;descent-override:24.699%;line-gap-override:0%;}:root{--font-inter:Inter-bab5275136dc0807,"Inter-bab5275136dc0807 fallback: Arial","Inter-bab5275136dc0807 fallback: Arial Bold",sans-serif;}</style><style>@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd";src:url("/_astro/fonts/1beefd725b2d99eb.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:400;font-style:normal;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd";src:url("/_astro/fonts/6fcdd8e47cc44916.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-weight:700;font-style:normal;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd";src:url("/_astro/fonts/8941024ed64589dc.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:400;font-style:normal;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd";src:url("/_astro/fonts/530a3ce569e03198.woff2") format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-weight:700;font-style:normal;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:700;font-style:normal;size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;}@font-face{font-family:"JetBrains Mono-17dcdfba148ee2dd fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:700;font-style:normal;size-adjust:99.9837%;ascent-override:102.0166%;descent-override:30.0049%;}:root{--font-jetbrains-mono:"JetBrains Mono-17dcdfba148ee2dd","JetBrains Mono-17dcdfba148ee2dd fallback: Courier New",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;}</style><style>
+		:root {
+			--font-lxgw-wenkai: "LXGW WenKai Screen", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+			--font-blog-original: system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+			--font-original-banner-title: var(--font-zen-maru-gothic, var(--font-blog-original));
+			--font-original-banner-subtitle: var(--font-inter, var(--font-blog-original));
+			--font-original-navbar-title: var(--font-blog-original);
+			--font-active-sans: var(--font-lxgw-wenkai);
+			--font-banner-title: var(--font-lxgw-wenkai);
+			--font-banner-subtitle: var(--font-lxgw-wenkai);
+			--font-navbar-title: var(--font-lxgw-wenkai);
+			--font-sans: var(--font-lxgw-wenkai);
+		}
+
+		:root[data-font-mode="original"] {
+			--font-active-sans: var(--font-blog-original);
+			--font-banner-title: var(--font-original-banner-title);
+			--font-banner-subtitle: var(--font-original-banner-subtitle);
+			--font-navbar-title: var(--font-original-navbar-title);
+			--font-sans: var(--font-blog-original);
+		}
+
+		body,
+		button,
+		input,
+		textarea,
+		select {
+			font-family: var(--font-active-sans);
+		}
+	</style><script type="module">document.fonts&&typeof document.fonts.ready<"u"&&document.fonts.ready.then(()=>{document.dispatchEvent(new CustomEvent("fontsLoaded"))}).catch(n=>{console.warn("Font loading failed:",n)});</script><link rel="stylesheet" href="/_astro/FriendsMagicPortal.C0-vNJEB.css"><link rel="stylesheet" href="/_astro/FancyboxManager.y3Ble-Pa.css"><style>.fancybox__container{--fancybox-bg: rgba(0, 0, 0, .9);--fancybox-thumbs-width: 64px;--fancybox-thumbs-ratio: 1;--fancybox-thumbs-border-radius: 4px}.fancybox__toolbar{background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);padding:8px;backdrop-filter:blur(4px)}.fancybox__caption{background:linear-gradient(to top,rgba(0,0,0,.8),transparent);color:#fff;font-size:1rem;padding:1rem;text-align:center;backdrop-filter:blur(4px);border-radius:8px;margin:0 1rem 1rem}.fancybox__nav{--carousel-button-svg-width: 24px;--carousel-button-svg-height: 24px}.fancybox__thumbs{background:#000000b3;padding:2px;border-radius:8px;backdrop-filter:blur(4px)}.fancybox__thumb{border-radius:4px;overflow:hidden;border:2px solid transparent;transition:all .2s ease}.fancybox__thumb.is-loading{background:#ffffff1a}.fancybox__thumb:hover{border-color:#ffffff80;transform:scale(1.05)}.fancybox__thumb.is-active{border-color:#fff}.fancybox__button{background:#00000080;border-radius:50%;width:44px;height:44px;transition:all .2s ease;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.1)}.fancybox__button:hover{background:#000000b3;transform:scale(1.1);border-color:#ffffff4d}.fancybox__button svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.fancybox__infobar{color:#fff;font-size:.9rem;padding:0 8px}@media(max-width:768px){.fancybox__toolbar{padding:4px}.fancybox__button{width:36px;height:36px}.fancybox__caption{font-size:.9rem;padding:.5rem;margin:0 .5rem .5rem}.fancybox__thumbs{--fancybox-thumbs-width: 48px}}@media(max-width:480px){.fancybox__button{width:32px;height:32px}.fancybox__caption{font-size:.8rem;padding:.4rem}.fancybox__thumbs{--fancybox-thumbs-width: 40px}}
+</style><link rel="stylesheet" href="/_astro/FontSetup.C5wHSuNG.css"><link rel="stylesheet" href="/_astro/WalineManager.CG4aNNTR.css"><style>.welcome-toast[data-astro-cid-uxpiy5et]{position:fixed;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.25rem,env(safe-area-inset-bottom));z-index:1000;display:grid;width:min(24.5rem,100vw - 2rem);padding:1.05rem 2.7rem 1.05rem 1rem;border:1px solid color-mix(in srgb,var(--primary) 24%,transparent);border-radius:1rem;grid-template-columns:auto 1fr;align-items:center;gap:.85rem;background:color-mix(in srgb,var(--card-bg) 90%,transparent);box-shadow:0 1rem 2.5rem #0f172a29,inset 0 1px #ffffff59;opacity:0;pointer-events:none;transform:translateY(calc(100% + 2rem)) scale(.96);backdrop-filter:blur(18px) saturate(1.2);transition:opacity .32s,transform .42s cubic-bezier(.22,1,.36,1)}.welcome-toast[data-astro-cid-uxpiy5et][data-state=visible]{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}.welcome-toast-icon[data-astro-cid-uxpiy5et]{display:grid;width:2.7rem;height:2.7rem;border-radius:.85rem;place-items:center;background:radial-gradient(circle at 30% 20%,#ffffffb8,transparent 36%),linear-gradient(135deg,color-mix(in srgb,var(--primary) 55%,white),var(--primary));box-shadow:0 .6rem 1.4rem color-mix(in srgb,var(--primary) 22%,transparent);color:#fff;font-size:1.35rem}.welcome-toast-copy[data-astro-cid-uxpiy5et]{min-width:0;padding-right:.2rem}.welcome-toast-kicker[data-astro-cid-uxpiy5et]{display:block;margin-bottom:.12rem;color:var(--primary);font-size:.58rem;font-weight:850;letter-spacing:.16em}.welcome-toast-title[data-astro-cid-uxpiy5et]{display:block;color:var(--content-regular);font-size:.92rem;line-height:1.42;overflow-wrap:anywhere;white-space:normal}.welcome-toast-message[data-astro-cid-uxpiy5et]{margin:.18rem 0 0;color:var(--content-meta);font-size:.78rem;line-height:1.58;max-width:none;max-height:none;display:block;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset;overflow-wrap:anywhere;word-break:break-word;white-space:normal}.welcome-toast-close[data-astro-cid-uxpiy5et]{position:absolute;top:.55rem;right:.65rem;display:grid;width:1.7rem;height:1.7rem;border:0;border-radius:999px;place-items:center;background:none;color:var(--content-meta);cursor:pointer;font-size:1.2rem;line-height:1;transition:background .16s,color .16s,transform .16s}.welcome-toast-close[data-astro-cid-uxpiy5et]:hover{background:var(--btn-regular-bg);color:var(--primary);transform:rotate(8deg)}@media(width<=640px){.welcome-toast[data-astro-cid-uxpiy5et]{right:1rem;bottom:calc(5rem + env(safe-area-inset-bottom));left:1rem;width:auto}}@media(prefers-reduced-motion:reduce){.welcome-toast[data-astro-cid-uxpiy5et]{transition:opacity .12s linear;transform:none}}
+</style><link rel="stylesheet" href="/_astro/main.CcTW0dYY.css"><link rel="stylesheet" href="/_astro/variables.DAMiwVS6.css"><link rel="stylesheet" href="/_astro/markdown-extend.CtCHx-46.css"><style>@media(hover:hover)and (pointer:fine){:root{--cursor-default: url(/mouse/default.cur), default;--cursor-pointer: url(/mouse/pointer.cur), pointer}html,body{cursor:var(--cursor-default)}a,button,select,label,summary,[role=button],[role=link],.cursor-pointer,input[type=button],input[type=submit],input[type=reset]{cursor:var(--cursor-pointer)}input,textarea,[contenteditable=true]{cursor:text}}
+</style><link rel="stylesheet" href="/_astro/Layout.C4pUbKTo.css"><script type="module" src="/_astro/page.DHrSuDQ5.js"></script></head><body class="min-h-screen sticky-navbar enable-card-border" style="--configHue: 250;--page-width: 112rem;--banner-height-home: 65vh;--banner-height: 35vh;" data-astro-cid-ju4pidww><!-- 页面顶部渐变高光效果 - 只在full和semifull模式下显示 --><div class="top-gradient-highlight" style="--configHue: 250;--page-width: 112rem;--banner-height-home: 65vh;--banner-height: 35vh;" data-astro-cid-ju4pidww></div><div id="page-background-decoration" aria-hidden="true" style="--configHue: 250;--page-width: 112rem;--banner-height-home: 65vh;--banner-height: 35vh;" data-astro-cid-ju4pidww></div><!-- 全局配置载体 --><div id="config-carrier" data-hue="250" data-wallpaper-mode="fullscreen"></div><script data-swup-ignore-script>(function(){const managerConfigStr = "{\"mode\":\"local\",\"meting\":{\"api\":\"https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&r=:r\",\"server\":\"netease\",\"type\":\"playlist\",\"id\":\"10046455237\",\"auth\":\"\",\"fallbackApis\":[\"https://api.injahow.cn/meting/?server=:server&type=:type&id=:id\",\"https://api.moeyao.cn/meting/?server=:server&type=:type&id=:id\"]},\"localPlaylist\":[{\"name\":\"貝殻時計\",\"artist\":\"BLUE DOOR RECORD\",\"url\":\"/assets/music/personal/track-1.mp3\",\"pic\":\"/assets/music/personal/cover-1.jpg\",\"lrc\":\"/assets/music/personal/track-1.lrc\"},{\"name\":\"夜の向日葵\",\"artist\":\"松本文紀\",\"url\":\"/assets/music/personal/track-2.mp3\",\"pic\":\"/assets/music/personal/cover-2.jpg\",\"lrc\":\"/assets/music/personal/track-2.lrc\"},{\"name\":\"夢の歩みを見上げて\",\"artist\":\"松本文紀\",\"url\":\"/assets/music/personal/track-3.mp3\",\"pic\":\"/assets/music/personal/cover-3.jpg\",\"lrc\":\"/assets/music/personal/track-3.lrc\"},{\"name\":\"夜空を見上げる、彼女の想い\",\"artist\":\"西坂恭平\",\"url\":\"/assets/music/personal/track-4.mp3\",\"pic\":\"/assets/music/personal/cover-4.jpg\",\"lrc\":\"/assets/music/personal/track-4.lrc\"}],\"volume\":0.7,\"playMode\":\"list\",\"showLyrics\":true,\"i18n\":{\"noPlaying\":\"暂未播放\",\"lyrics\":\"歌词\",\"volume\":\"音量\",\"playMode\":\"切换播放模式\",\"prev\":\"上一首\",\"next\":\"下一首\",\"playlist\":\"列表\",\"noLyrics\":\"暂无歌词\",\"loadingLyrics\":\"正在加载歌词...\",\"failedLyrics\":\"歌词加载失败\",\"noSongs\":\"暂无歌曲\",\"error\":\"播放器错误\",\"play\":\"播放\",\"pause\":\"暂停\",\"progress\":\"播放进度\",\"noCover\":\"暂无封面\"}}";
+
+(function () {
+    // Singleton guard – only create once
+    if (window.__fireflyMusic) return;
+
+    var config = JSON.parse(managerConfigStr);
+
+    // ── Helpers ──────────────────────────────────────────────
+    function formatTime(seconds) {
+        if (!seconds || isNaN(seconds)) return '0:00';
+        var min = Math.floor(seconds / 60);
+        var sec = Math.floor(seconds % 60);
+        return min + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    function parseLRC(lrc) {
+        if (!lrc) return [];
+        var lines = lrc.split('\n');
+        var result = [];
+        var timeReg = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/g;
+        lines.forEach(function (line) {
+            var matches = Array.from(line.matchAll(timeReg));
+            if (matches.length > 0) {
+                var text = line.replace(timeReg, '').trim();
+                if (text) {
+                    matches.forEach(function (match) {
+                        var m = parseInt(match[1]);
+                        var s = parseInt(match[2]);
+                        var ms = parseInt(match[3]);
+                        var time = m * 60 + s + ms / (match[3].length === 3 ? 1000 : 100);
+                        result.push({ time: time, text: text });
+                    });
+                }
+            }
+        });
+        return result.sort(function (a, b) { return a.time - b.time; });
+    }
+
+    // ── Audio element (persistent, attached to body) ────────
+    var audio = document.createElement('audio');
+    audio.crossOrigin = 'anonymous';
+    audio.preload = 'none';
+    audio.pause();
+    audio.style.display = 'none';
+    document.body.appendChild(audio);
+
+    // ── State ────────────────────────────────────────────────
+    var loadVersion = 0; // incremented on each loadTrack to discard stale play() results
+    var state = {
+        playlist: [],
+        currentIndex: 0,
+        isPlaying: false,
+        playMode: 0, // 0: list, 1: one, 2: random
+        volume: localStorage.getItem('music-player-volume') !== null
+            ? parseFloat(localStorage.getItem('music-player-volume'))
+            : (config.volume || 0.7),
+        isMuted: false,
+        lyrics: [],
+        currentLrcIndex: -1,
+        initialized: false,
+        initializing: false,
+        isLoading: false,
+        error: null
+    };
+
+    // Map config playMode string to number
+    if (config.playMode === 'random') state.playMode = 2;
+    else if (config.playMode === 'one') state.playMode = 1;
+    else state.playMode = 0;
+
+    // ── Event helpers ────────────────────────────────────────
+    function emit(name, detail) {
+        window.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
+    }
+
+    function emitPlayState() {
+        emit('fm:play-state', { isPlaying: state.isPlaying });
+    }
+
+    function setLoading(isLoading) {
+        state.isLoading = isLoading;
+        emit('fm:loading', { isLoading: isLoading });
+    }
+
+    // ── Meting fetch ─────────────────────────────────────────
+    async function fetchMetingData() {
+        if (!config.meting) return;
+        var m = config.meting;
+        var apis = [m.api].concat(m.fallbackApis || []);
+
+        for (var i = 0; i < apis.length; i++) {
+            var baseApi = apis[i];
+            if (!baseApi) continue;
+            try {
+                var fetchUrl = baseApi
+                    .replace(':server', m.server)
+                    .replace(':type', m.type)
+                    .replace(':id', m.id)
+                    .replace(':r', Math.random());
+                if (m.auth) fetchUrl += '&auth=' + m.auth;
+
+                var res = await fetch(fetchUrl);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var data = await res.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    state.playlist = data.map(function (item) {
+                        return {
+                            name: item.title || item.name || 'Unknown',
+                            artist: item.author || item.artist || 'Unknown',
+                            url: item.url,
+                            pic: item.pic || item.cover || '',
+                            lrc: item.lrc
+                        };
+                    });
+                    return;
+                }
+            } catch (e) {
+                console.warn('Meting API failed for ' + baseApi, e);
+            }
+        }
+        throw new Error('All Meting APIs failed');
+    }
+
+    // ── Lyrics ───────────────────────────────────────────────
+    function loadLyrics(track) {
+        state.lyrics = [];
+        state.currentLrcIndex = -1;
+
+        if (!track.lrc) {
+            emit('fm:lyrics', { lyrics: [], status: 'none' });
+            return;
+        }
+
+        var isLrcUrl = /^(https?:)?\/\//.test(track.lrc)
+            || track.lrc.startsWith('/')
+            || /\.(lrc|txt)(\?|#|$)/i.test(track.lrc);
+
+        if (isLrcUrl) {
+            emit('fm:lyrics', { lyrics: [], status: 'loading' });
+            fetch(track.lrc)
+                .then(function (r) { return r.text(); })
+                .then(function (text) {
+                    state.lyrics = parseLRC(text);
+                    emit('fm:lyrics', { lyrics: state.lyrics, status: 'loaded' });
+                })
+                .catch(function () {
+                    state.lyrics = [];
+                    emit('fm:lyrics', { lyrics: [], status: 'failed' });
+                });
+        } else {
+            state.lyrics = parseLRC(track.lrc);
+            emit('fm:lyrics', { lyrics: state.lyrics, status: state.lyrics.length > 0 ? 'loaded' : 'none' });
+        }
+    }
+
+    // ── Track loading ────────────────────────────────────────
+    function loadTrack(index, autoPlay) {
+        if (index < 0 || index >= state.playlist.length) return;
+        state.currentIndex = index;
+        var track = state.playlist[index];
+        var ver = ++loadVersion;
+
+        audio.src = track.url;
+
+        loadLyrics(track);
+
+        emit('fm:track', { index: index, track: track, autoPlay: !!autoPlay });
+
+        if (autoPlay) {
+            setLoading(true);
+            audio.play().then(function () {
+                if (ver !== loadVersion) return; // stale, discard
+                setLoading(false);
+                state.isPlaying = true;
+                emitPlayState();
+            }).catch(function (e) {
+                if (ver !== loadVersion) return; // stale, discard
+                setLoading(false);
+                state.isPlaying = false;
+                emitPlayState();
+                if (e.name === 'AbortError') return; // interrupted by new load
+                console.warn('Autoplay blocked:', e);
+            });
+        } else {
+            setLoading(false);
+            state.isPlaying = false;
+            emitPlayState();
+        }
+    }
+
+    // ── Playback controls ────────────────────────────────────
+    function togglePlay() {
+        if (state.isPlaying || state.isLoading) {
+            loadVersion++;
+            audio.pause();
+            setLoading(false);
+            state.isPlaying = false;
+            emitPlayState();
+            return;
+        }
+
+        if (audio.paused) {
+            var ver = ++loadVersion;
+            setLoading(true);
+            audio.play().then(function () {
+                if (ver !== loadVersion) return;
+                setLoading(false);
+                state.isPlaying = true;
+                emitPlayState();
+            }).catch(function (e) {
+                if (ver !== loadVersion) return;
+                setLoading(false);
+                state.isPlaying = false;
+                emitPlayState();
+                if (e.name !== 'AbortError') console.warn('Playback failed:', e);
+            });
+        } else {
+            loadVersion++;
+            audio.pause();
+            setLoading(false);
+            state.isPlaying = false;
+            emitPlayState();
+        }
+    }
+
+    function playNext(auto) {
+        if (state.playMode === 1 && auto) {
+            audio.currentTime = 0;
+            setLoading(true);
+            audio.play();
+            return;
+        }
+        var nextIndex;
+        if (state.playMode === 2) {
+            nextIndex = Math.floor(Math.random() * state.playlist.length);
+        } else {
+            nextIndex = (state.currentIndex + 1) % state.playlist.length;
+        }
+        loadTrack(nextIndex, true);
+    }
+
+    function playPrev() {
+        var prevIndex;
+        if (state.playMode === 2) {
+            prevIndex = Math.floor(Math.random() * state.playlist.length);
+        } else {
+            prevIndex = (state.currentIndex - 1 + state.playlist.length) % state.playlist.length;
+        }
+        loadTrack(prevIndex, true);
+    }
+
+    function setPlayMode(mode) {
+        state.playMode = mode;
+        emit('fm:mode', { playMode: mode });
+    }
+
+    function cyclePlayMode() {
+        setPlayMode((state.playMode + 1) % 3);
+    }
+
+    function setVolume(val) {
+        val = Math.max(0, Math.min(1, val));
+        state.volume = val;
+        state.isMuted = false;
+        audio.volume = val;
+        audio.muted = false;
+        localStorage.setItem('music-player-volume', val.toString());
+        emit('fm:volume', { volume: val, isMuted: false });
+    }
+
+    function toggleMute() {
+        state.isMuted = !state.isMuted;
+        audio.muted = state.isMuted;
+        emit('fm:volume', { volume: state.volume, isMuted: state.isMuted });
+    }
+
+    function seek(percent) {
+        if (!audio.duration) return;
+        audio.currentTime = Math.max(0, Math.min(1, percent)) * audio.duration;
+    }
+
+    function seekToTime(time) {
+        if (!audio.duration) return;
+        audio.currentTime = Math.max(0, Math.min(time, audio.duration));
+    }
+
+    function playTrackByIndex(index) {
+        if (index === state.currentIndex && !audio.paused) {
+            togglePlay();
+        } else {
+            loadTrack(index, true);
+        }
+    }
+
+    // ── Audio events → broadcast ─────────────────────────────
+    audio.addEventListener('timeupdate', function () {
+        if (isNaN(audio.duration)) return;
+        var ct = audio.currentTime;
+        var dur = audio.duration;
+        var pct = (ct / dur) * 100;
+
+        emit('fm:time', {
+            currentTime: ct,
+            duration: dur,
+            progress: pct,
+            currentTimeStr: formatTime(ct),
+            durationStr: formatTime(dur)
+        });
+
+        // Lyrics sync
+        if (state.lyrics.length > 0) {
+            var idx = -1;
+            for (var i = 0; i < state.lyrics.length; i++) {
+                if (ct >= state.lyrics[i].time) idx = i;
+                else break;
+            }
+            if (idx !== state.currentLrcIndex) {
+                state.currentLrcIndex = idx;
+                emit('fm:lrc-index', { index: idx });
+            }
+        }
+    });
+
+    audio.addEventListener('ended', function () {
+        setLoading(false);
+        state.isPlaying = false;
+        playNext(true);
+    });
+
+    audio.addEventListener('error', function () {
+        setLoading(false);
+        state.isPlaying = false;
+        state.error = 'Audio playback error';
+        emitPlayState();
+        emit('fm:error', { message: state.error });
+    });
+
+    audio.addEventListener('waiting', function () {
+        if (state.isPlaying) setLoading(true);
+    });
+
+    audio.addEventListener('playing', function () {
+        setLoading(false);
+        state.isPlaying = true;
+        emitPlayState();
+    });
+
+    audio.addEventListener('pause', function () {
+        if (state.isLoading) return;
+        state.isPlaying = false;
+        emitPlayState();
+    });
+
+    // ── Init (idempotent) ────────────────────────────────────
+    async function init() {
+        if (state.initialized || state.initializing) return;
+        state.initializing = true;
+
+        try {
+            if (config.mode === 'meting' && config.meting) {
+                await fetchMetingData();
+            } else if (config.mode === 'local') {
+                state.playlist = config.localPlaylist || [];
+            }
+
+            if (state.playlist.length > 0) {
+                // Apply volume
+                audio.volume = state.volume;
+
+                var startIndex = 0;
+                if (state.playMode === 2) {
+                    startIndex = Math.floor(Math.random() * state.playlist.length);
+                }
+
+                state.initialized = true;
+
+                emit('fm:init', {
+                    playlist: state.playlist,
+                    playMode: state.playMode,
+                    volume: state.volume,
+                    isMuted: state.isMuted
+                });
+
+                loadTrack(startIndex, false);
+            } else {
+                state.initialized = true;
+                emit('fm:init', {
+                    playlist: [],
+                    playMode: state.playMode,
+                    volume: state.volume,
+                    isMuted: state.isMuted
+                });
+                emit('fm:error', { message: config.i18n.noSongs });
+            }
+        } catch (e) {
+            console.error('Music Manager init error:', e);
+            state.initialized = true;
+            emit('fm:init', {
+                playlist: [],
+                playMode: state.playMode,
+                volume: state.volume,
+                isMuted: state.isMuted
+            });
+            emit('fm:error', { message: config.i18n.error });
+        } finally {
+            state.initializing = false;
+        }
+    }
+
+    // ── Public API ───────────────────────────────────────────
+    window.__fireflyMusic = {
+        init: init,
+        getState: function () {
+            var track = state.playlist[state.currentIndex] || null;
+            return {
+                playlist: state.playlist,
+                currentIndex: state.currentIndex,
+                track: track,
+                isPlaying: state.isPlaying,
+                playMode: state.playMode,
+                volume: state.volume,
+                isMuted: state.isMuted,
+                currentTime: audio.currentTime,
+                duration: audio.duration || 0,
+                progress: audio.duration ? (audio.currentTime / audio.duration) * 100 : 0,
+                currentTimeStr: formatTime(audio.currentTime),
+                durationStr: formatTime(audio.duration),
+                lyrics: state.lyrics,
+                currentLrcIndex: state.currentLrcIndex,
+                initialized: state.initialized,
+                isLoading: state.isLoading,
+                error: state.error,
+                config: config
+            };
+        },
+        togglePlay: togglePlay,
+        playNext: function () { playNext(false); },
+        playPrev: playPrev,
+        cyclePlayMode: cyclePlayMode,
+        setVolume: setVolume,
+        toggleMute: toggleMute,
+        seek: seek,
+        seekToTime: seekToTime,
+        playTrackByIndex: playTrackByIndex,
+        loadTrack: loadTrack
+    };
+})();
+})();</script><div id="friends-portal" class="friends-portal" data-friends-portal data-friends-portal-route="true" aria-hidden="false" role="dialog" aria-modal="true" aria-labelledby="friends-portal-title"><div class="friends-portal-backdrop" data-portal-close></div><div class="friends-portal-transition" aria-hidden="true"></div><div class="friends-portal-shell" role="document"><div class="friends-portal-caption-layer" aria-hidden="true">即将驶出朝朝听雨</div><div class="friends-portal-frame" data-portal-frame tabindex="0" aria-label="友链全屏漫游区域，长按 1.2 秒或空格键随机跳转一个友链"><canvas class="friends-portal-canvas" data-portal-canvas aria-hidden="true"></canvas><div class="friends-portal-scanlines" aria-hidden="true"></div><div class="friends-portal-vignette" aria-hidden="true"></div><div class="friends-portal-center-mark" aria-hidden="true"><span></span><i></i></div><div class="friends-portal-cursor" data-portal-cursor aria-hidden="true">长按跳转</div><div class="friends-portal-actions"><button type="button" class="friends-portal-jump" data-portal-jump aria-label="长按 1.2 秒或空格键随机跳转友链"><span data-portal-jump-label>长按跳转</span></button><button type="button" class="friends-portal-exit" data-portal-close aria-label="返回友链列表"><span aria-hidden="true">Esc</span><span>返回友链</span></button></div><div class="friends-portal-fallback" data-portal-fallback><strong>友链漫游暂时不可用</strong><span>你仍然可以从这里认识这些朋友：</span><div class="friends-portal-fallback-list"></div></div><div class="friends-portal-sources" aria-hidden="true"></div></div><header class="friends-portal-header"><div class="friends-portal-brand"><span class="friends-portal-live-dot" aria-hidden="true"></span><div><h2 id="friends-portal-title">友链漫游舱</h2><p>每一面墙，都是一位正在写作的朋友。</p></div></div><button type="button" class="friends-portal-close" data-portal-close aria-label="返回友链列表"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" data-icon="material-symbols:close-rounded"><path fill="currentColor" d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z"/></svg><span>返回友链</span></button></header><footer class="friends-portal-footer"><span class="friends-portal-hint"><svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" data-icon="material-symbols:touch-app-rounded"><path fill="currentColor" d="M10.475 22q-.7 0-1.312-.3t-1.038-.85L3.1 14.475q-.2-.225-.175-.537t.225-.513q.5-.525 1.2-.625t1.3.275L7.5 14.2V6q0-.425.288-.712T8.5 5t.725.288t.3.712v5H17q1.25 0 2.125.875T20 14v4q0 1.65-1.175 2.825T16 22zm1.5-13q-.425 0-.712-.288T10.975 8q0-.05.125-.5q.2-.35.3-.712T11.5 6q0-1.25-.875-2.125T8.5 3t-2.125.875T5.5 6q0 .425.1.788t.3.712q.075.125.1.25t.025.25q0 .425-.275.713T5.05 9q-.275 0-.512-.15t-.363-.375q-.325-.55-.5-1.175T3.5 6q0-2.075 1.463-3.537T8.5 1t3.538 1.463T13.5 6q0 .675-.175 1.3t-.5 1.175q-.125.225-.35.375t-.5.15"/></svg>移动鼠标看向不同方向，长按或按住空格键跳转</span><span class="friends-portal-count">0 个友链已加入漫游</span><span class="friends-portal-mobile-note">手机端会保留普通友链卡片，桌面端体验更完整。</span></footer></div></div><script type="module" src="/_astro/FriendsMagicPortal.astro_astro_type_script_index_0_lang.MT56Ady8.js"></script><!-- Sakura Effect：仅在默认开启或允许访客切换时挂载 --><script>(function(){const sakuraConfig = {"enable":true,"switchable":true,"sakuraNum":21,"limitTimes":-1,"size":{"min":0.5,"max":1.1},"opacity":{"min":0.3,"max":0.9},"speed":{"horizontal":{"min":-1.7,"max":-1.2},"vertical":{"min":1.5,"max":2.2},"rotation":0.03,"fadeSpeed":0.03},"zIndex":100};
+
+		let windowWidth = window.innerWidth;
+		let windowHeight = window.innerHeight;
+
+		// 樱花对象类
+		class Sakura {
+			constructor(x, y, s, r, a, fn, idx, img, limitArray, config) {
+				this.x = x;
+				this.y = y;
+				this.s = s;
+				this.r = r;
+				this.a = a;
+				this.fn = fn;
+				this.idx = idx;
+				this.img = img;
+				this.limitArray = limitArray;
+				this.config = config;
+			}
+
+			draw(cxt) {
+				cxt.save();
+				cxt.translate(this.x, this.y);
+				cxt.rotate(this.r);
+				cxt.globalAlpha = this.a;
+				cxt.drawImage(this.img, 0, 0, 40 * this.s, 40 * this.s);
+				cxt.restore();
+			}
+
+			update() {
+				this.x = this.fn.x(this.x, this.y);
+				this.y = this.fn.y(this.y, this.y);
+				this.r = this.fn.r(this.r);
+				this.a = this.fn.a(this.a);
+				// 如果樱花越界，重新调整位置
+				if (
+					this.x > windowWidth ||
+					this.x < 0 ||
+					this.y > windowHeight ||
+					this.y < 0 ||
+					this.a <= 0
+				) {
+					// 如果樱花不做限制
+					if (this.limitArray[this.idx] === -1) {
+						this.resetPosition();
+					}
+					// 否则樱花有限制
+					else {
+						if (this.limitArray[this.idx] > 0) {
+							this.resetPosition();
+							this.limitArray[this.idx]--;
+						}
+					}
+				}
+			}
+
+			resetPosition() {
+				this.r = getRandom('fnr', this.config);
+				if (Math.random() > 0.4) {
+					this.x = getRandom('x', this.config);
+					this.y = 0;
+					this.s = getRandom('s', this.config);
+					this.r = getRandom('r', this.config);
+					this.a = getRandom('a', this.config);
+				} else {
+					this.x = windowWidth;
+					this.y = getRandom('y', this.config);
+					this.s = getRandom('s', this.config);
+					this.r = getRandom('r', this.config);
+					this.a = getRandom('a', this.config);
+				}
+			}
+		}
+
+		// 樱花列表类
+		class SakuraList {
+			constructor() {
+				this.list = [];
+			}
+
+			push(sakura) {
+				this.list.push(sakura);
+			}
+
+			update() {
+				for (let i = 0, len = this.list.length; i < len; i++) {
+					this.list[i].update();
+				}
+			}
+
+			draw(cxt) {
+				for (let i = 0, len = this.list.length; i < len; i++) {
+					this.list[i].draw(cxt);
+				}
+			}
+
+			get(i) {
+				return this.list[i];
+			}
+
+			size() {
+				return this.list.length;
+			}
+		}
+
+		// 获取随机值的函数
+		function getRandom(option, config) {
+			let ret;
+			let random;
+
+			switch (option) {
+				case 'x':
+					ret = Math.random() * windowWidth;
+					break;
+				case 'y':
+					ret = Math.random() * windowHeight;
+					break;
+				case 's':
+					ret = config.size.min + Math.random() * (config.size.max - config.size.min);
+					break;
+				case 'r':
+					ret = Math.random() * 6;
+					break;
+				case 'a':
+					ret = config.opacity.min + Math.random() * (config.opacity.max - config.opacity.min);
+					break;
+				case 'fnx':
+					random = config.speed.horizontal.min + Math.random() * (config.speed.horizontal.max - config.speed.horizontal.min);
+					ret = function (x, _y) {
+						return x + random;
+					};
+					break;
+				case 'fny':
+					random = config.speed.vertical.min + Math.random() * (config.speed.vertical.max - config.speed.vertical.min);
+					ret = function (_x, y) {
+						return y + random;
+					};
+					break;
+				case 'fnr':
+					ret = function (r) {
+						return r + config.speed.rotation;
+					};
+					break;
+				case 'fna':
+					ret = function (alpha) {
+						return alpha - config.speed.fadeSpeed * 0.01;
+					};
+					break;
+			}
+			return ret;
+		}
+
+		// 樱花管理器类
+		class SakuraManager {
+			constructor(config) {
+				this.config = config;
+				this.canvas = null;
+				this.ctx = null;
+				this.sakuraList = null;
+				this.animationId = null;
+				this.img = null;
+				this.isRunning = false;
+				this.isInitializing = false;
+				this.isPaused = false;
+				this.initToken = 0;
+			}
+
+			// 初始化樱花特效
+			async init() {
+				if (!this.config.enable || this.isRunning || this.isInitializing) {
+					return;
+				}
+				const initToken = ++this.initToken;
+				this.isInitializing = true;
+
+				try {
+					// 创建图片对象
+					this.img = new Image();
+					this.img.src = '/assets/images/effects/sakura.webp'; // 使用樱花图片
+
+					// 等待图片加载完成
+					await new Promise((resolve, reject) => {
+						if (this.img) {
+							this.img.onload = () => resolve();
+							this.img.onerror = () => reject(new Error('Failed to load sakura image'));
+						}
+					});
+
+					// 用户可能在图片加载期间关闭了特效，不能再创建画布。
+					if (initToken !== this.initToken || !this.config.enable) return;
+
+					this.createCanvas();
+					this.createSakuraList();
+					this.startAnimation();
+					this.isRunning = true;
+				} catch (error) {
+					if (initToken === this.initToken) {
+						console.warn('[SakuraEffect] Unable to load the effect image.', error);
+					}
+				} finally {
+					if (initToken === this.initToken) {
+						this.isInitializing = false;
+					}
+				}
+			}
+
+			// 创建画布
+			createCanvas() {
+				this.canvas = document.createElement('canvas');
+				this.canvas.height = windowHeight;
+				this.canvas.width = windowWidth;
+				this.canvas.setAttribute('style', `position: fixed; left: 0; top: 0; pointer-events: none; z-index: ${this.config.zIndex}; transform: translateZ(0);`);
+				this.canvas.setAttribute('id', 'canvas_sakura');
+				document.body.appendChild(this.canvas);
+				this.ctx = this.canvas.getContext('2d');
+
+				// 监听窗口大小变化
+				this._boundHandleResize = this.handleResize.bind(this);
+				window.addEventListener('resize', this._boundHandleResize);
+			}
+
+			// 创建樱花列表
+			createSakuraList() {
+				if (!this.img || !this.ctx) return;
+
+				this.sakuraList = new SakuraList();
+				const limitArray = new Array(this.config.sakuraNum).fill(this.config.limitTimes);
+
+				for (let i = 0; i < this.config.sakuraNum; i++) {
+					const randomX = getRandom('x', this.config);
+					const randomY = getRandom('y', this.config);
+					const randomS = getRandom('s', this.config);
+					const randomR = getRandom('r', this.config);
+					const randomA = getRandom('a', this.config);
+					const randomFnx = getRandom('fnx', this.config);
+					const randomFny = getRandom('fny', this.config);
+					const randomFnR = getRandom('fnr', this.config);
+					const randomFnA = getRandom('fna', this.config);
+
+					const sakura = new Sakura(
+						randomX,
+						randomY,
+						randomS,
+						randomR,
+						randomA,
+						{
+							x: randomFnx,
+							y: randomFny,
+							r: randomFnR,
+							a: randomFnA,
+						},
+						i,
+						this.img,
+						limitArray,
+						this.config
+					);
+
+					sakura.draw(this.ctx);
+					this.sakuraList.push(sakura);
+				}
+			}
+
+			// 开始动画
+			startAnimation() {
+				if (!this.ctx || !this.canvas || !this.sakuraList) return;
+
+				const animate = () => {
+					if (!this.ctx || !this.canvas || !this.sakuraList) return;
+
+					this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+					this.sakuraList.update();
+					this.sakuraList.draw(this.ctx);
+					this.animationId = requestAnimationFrame(animate);
+				};
+
+				this.animationId = requestAnimationFrame(animate);
+			}
+
+			// 处理窗口大小变化
+			handleResize() {
+				windowWidth = window.innerWidth;
+				windowHeight = window.innerHeight;
+				if (this.canvas) {
+					this.canvas.width = windowWidth;
+					this.canvas.height = windowHeight;
+				}
+			}
+
+			// 停止樱花特效
+			pause() {
+				if (!this.isRunning || this.isPaused) return;
+				if (this.animationId) {
+					cancelAnimationFrame(this.animationId);
+					this.animationId = null;
+				}
+				this.isPaused = true;
+			}
+
+			resume() {
+				if (!this.isRunning || !this.isPaused) return;
+				this.isPaused = false;
+				this.startAnimation();
+			}
+
+			// 停止樱花特效
+			stop() {
+				// 使仍在等待图片加载的初始化失效，避免关闭后又重新创建画布。
+				this.initToken++;
+				this.isInitializing = false;
+
+				if (this.animationId) {
+					cancelAnimationFrame(this.animationId);
+					this.animationId = null;
+				}
+
+				if (this.canvas) {
+					this.canvas.remove();
+					this.canvas = null;
+				}
+
+				if (this._boundHandleResize) {
+					window.removeEventListener('resize', this._boundHandleResize);
+					this._boundHandleResize = null;
+				}
+				this.isRunning = false;
+				this.isPaused = false;
+			}
+
+			// 切换樱花特效
+			toggle() {
+				if (this.isRunning || this.isInitializing) {
+					this.config.enable = false;
+					this.stop();
+				} else {
+					this.config.enable = true;
+					this.init();
+				}
+			}
+
+			// 更新配置
+			updateConfig(newConfig) {
+				const wasRunning = this.isRunning;
+				this.initToken++;
+				this.isInitializing = false;
+				if (wasRunning) {
+					this.stop();
+				}
+				this.config = newConfig;
+				if (wasRunning && newConfig.enable) {
+					this.init();
+				}
+			}
+
+			// 获取运行状态
+			getIsRunning() {
+				return this.isRunning;
+			}
+		}
+
+		// 创建全局樱花管理器实例
+		let globalSakuraManager = null;
+		window.sakuraManager = null;
+
+		// 初始化樱花特效
+		function initSakura(config) {
+			if (globalSakuraManager) {
+				globalSakuraManager.updateConfig(config);
+			} else {
+				globalSakuraManager = new SakuraManager(config);
+				window.sakuraManager = globalSakuraManager;
+				if (config.enable) {
+					globalSakuraManager.init();
+				}
+			}
+		}
+
+		// 樱花特效初始化
+		(function() {
+			// 全局标记，确保樱花特效只初始化一次
+			if (window.sakuraInitialized) {
+				return;
+			}
+			
+			// 初始化樱花特效的函数
+			const setupSakura = () => {
+				if (window.sakuraInitialized) return;
+				// 检查用户是否在设置中关闭了樱花特效
+				var storedEnabled = localStorage.getItem("sakuraEnabled");
+				var isEnabled = storedEnabled !== null ? storedEnabled === "true" : sakuraConfig.enable;
+				// 创建管理器并根据用户偏好决定是否启动
+				var cfg = Object.assign({}, sakuraConfig, { enable: isEnabled });
+				initSakura(cfg);
+				window.sakuraInitialized = true;
+			};
+			
+			// 页面加载完成后初始化樱花特效
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', setupSakura);
+			} else {
+				setupSakura();
+			}
+		})();
+
+		// 监听设置面板的樱花特效切换事件
+		window.addEventListener('sakuraToggle', function(e) {
+			var enabled = e.detail.enabled;
+			var mgr = window.sakuraManager;
+			if (!mgr) return;
+			// 同步配置后再切换，确保关闭操作也能取消尚未完成的图片加载。
+			mgr.config.enable = enabled;
+			if (enabled && !mgr.getIsRunning()) {
+				mgr.config.enable = true;
+				mgr.init();
+			} else if (!enabled) {
+				mgr.stop();
+			}
+		});
+
+		// 全屏友链漫游打开时暂停樱花 Canvas，避免与 WebGL 隧道争抢帧；关闭后恢复。
+		window.addEventListener('friends-portal-open', function() {
+			window.__friendsPortalActive = true;
+			window.sakuraManager?.pause?.();
+		});
+		window.addEventListener('friends-portal-close', function() {
+			window.__friendsPortalActive = false;
+			window.sakuraManager?.resume?.();
+		});
+	})();</script><!-- Welcome Toast --><welcome-toast data-site-name="Hakuoki" class="welcome-toast" aria-live="polite" aria-atomic="true" data-state="idle" data-astro-cid-uxpiy5et="true"><div class="welcome-toast-icon" aria-hidden="true" data-astro-cid-uxpiy5et>✦</div><div class="welcome-toast-copy" data-astro-cid-uxpiy5et><span class="welcome-toast-kicker" data-astro-cid-uxpiy5et>WELCOME</span><strong class="welcome-toast-title" data-astro-cid-uxpiy5et>欢迎来到 Hakuoki</strong><p class="welcome-toast-message" data-astro-cid-uxpiy5et>很高兴在这里遇见你。</p></div><button class="welcome-toast-close" type="button" aria-label="关闭欢迎提示" data-astro-cid-uxpiy5et>×</button></welcome-toast><script type="module">var s="rain_welcome_seen_v1";function o(e){return e<6?"夜深了":e<9?"早上好":e<12?"上午好":e<14?"中午好":e<18?"下午好":"晚上好"}var r=class extends HTMLElement{showTimer;closeTimer;abortController;connectedCallback(){sessionStorage.getItem(s)||(this.querySelector(".welcome-toast-close")?.addEventListener("click",()=>this.close(),{once:!0}),this.showTimer=window.setTimeout(()=>this.show(),850))}disconnectedCallback(){this.showTimer&&window.clearTimeout(this.showTimer),this.closeTimer&&window.clearTimeout(this.closeTimer),this.abortController?.abort()}async show(){sessionStorage.setItem(s,"true");const e=this.querySelector(".welcome-toast-title"),t=this.querySelector(".welcome-toast-message"),i=o(new Date().getHours());e&&(e.textContent=`${i}，欢迎来到 ${this.dataset.siteName||"我的主页"}`),this.dataset.state="visible",t&&(t.textContent="很高兴在这里遇见你。"),this.closeTimer=window.setTimeout(()=>this.close(),6500)}close(){this.dataset.state="closed",this.abortController?.abort(),this.closeTimer&&window.clearTimeout(this.closeTimer)}};customElements.get("welcome-toast")||customElements.define("welcome-toast",r);</script><!-- Fancybox Manager --><script type="module" src="/_astro/FancyboxManager.astro_astro_type_script_index_0_lang.D_gG7HRZ.js"></script></body></html><script type="module" src="/_astro/Layout.astro_astro_type_script_index_0_lang.PSTwDedJ.js"></script>
