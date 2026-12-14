@@ -1,0 +1,127 @@
+---
+import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import type { WidgetComponentConfig } from "@/types/config";
+
+interface Props {
+	class?: string;
+	style?: string;
+	widgetConfig?: WidgetComponentConfig;
+}
+
+const { class: className, style } = Astro.props;
+---
+
+<WidgetLayout
+	id="quote-of-the-day"
+	name="平“语”近人"
+	class={className}
+	style={style}
+>
+	<daily-quote>
+		<blockquote>
+			<span class="quote-mark" aria-hidden="true">“</span>
+			<span class="quote-text">一枝一叶总关情。</span>
+			<span class="quote-mark" aria-hidden="true">”</span>
+		</blockquote>
+		<cite class="quote-author">—— 郑燮《潍县署中画竹呈年伯包大中丞括》</cite>
+		<a href="https://tv.cctv.com/special/pyjr/index.shtml" target="_blank" rel="noopener noreferrer" class="quote-author">《平“语”近人》节目用典 · 查看出处 ↗</a>
+	</daily-quote>
+</WidgetLayout>
+
+<style>
+	daily-quote {
+		display: block;
+		padding: 0.2rem 0.25rem 0.1rem;
+	}
+
+	blockquote {
+		margin: 0;
+		color: var(--content-regular);
+		font-size: 0.9rem;
+		font-style: italic;
+		line-height: 1.75;
+		transition: color 180ms ease;
+	}
+
+	daily-quote:hover blockquote {
+		color: var(--primary);
+	}
+
+	.quote-mark {
+		margin: 0 0.12rem;
+		color: var(--primary);
+		font-family: Georgia, "Times New Roman", serif;
+		font-size: 1.45rem;
+		font-style: normal;
+		line-height: 0;
+		opacity: 0.55;
+		vertical-align: -0.12em;
+	}
+
+	.quote-author {
+		display: block;
+		margin-top: 0.55rem;
+		color: var(--content-meta);
+		font-size: 0.75rem;
+		font-style: normal;
+		text-align: right;
+	}
+</style>
+
+<script>
+	const quotes = [
+		// 央视《平“语”近人》专题收录的古典用语，署名保留原典作者。
+		["一枝一叶总关情。", "郑燮《潍县署中画竹呈年伯包大中丞括》"],
+		["政之所兴在顺民心，政之所废在逆民心。", "《管子》"],
+		["利民之事，丝发必兴；厉民之事，毫末必去。", "万斯大《周官辨非》"],
+		["谁言寸草心，报得三春晖。", "孟郊《游子吟》"],
+	] as const;
+
+	class DailyQuote extends HTMLElement {
+		private midnightTimer?: number;
+
+		connectedCallback() {
+			this.showTodayQuote();
+			this.scheduleMidnightRefresh();
+		}
+
+		disconnectedCallback() {
+			if (this.midnightTimer) window.clearTimeout(this.midnightTimer);
+		}
+
+		private showTodayQuote() {
+			const now = new Date();
+			const dayNumber = Math.floor(
+				Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) /
+					86_400_000,
+			);
+			const quoteIndex = dayNumber % quotes.length;
+			const [text, author] = quotes[quoteIndex];
+			const textElement = this.querySelector<HTMLElement>(".quote-text");
+			const authorElement =
+				this.querySelector<HTMLElement>(".quote-author");
+
+			if (textElement) textElement.textContent = text;
+			if (authorElement) authorElement.textContent = `—— ${author}`;
+		}
+
+		private scheduleMidnightRefresh() {
+			const now = new Date();
+			const nextMidnight = new Date(
+				now.getFullYear(),
+				now.getMonth(),
+				now.getDate() + 1,
+			);
+			const delay = nextMidnight.getTime() - now.getTime() + 100;
+
+			this.midnightTimer = window.setTimeout(() => {
+				this.showTodayQuote();
+				this.scheduleMidnightRefresh();
+			}, delay);
+		}
+	}
+
+	if (!customElements.get("daily-quote")) {
+		customElements.define("daily-quote", DailyQuote);
+	}
+</script>

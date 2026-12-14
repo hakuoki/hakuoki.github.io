@@ -1,0 +1,638 @@
+---
+/**
+ * 首页「Arcaea 游戏开场演出 & 双翼斜切快门进站」组件。
+ *
+ * 演出时间轴（约 6.5s，--arc-t 为全局时长缩放系数）：
+ *   1. 0.00s ~ 5.60s  竖幅全景背景从高空缓缓下移至底部圣堂（Camera Descent）
+ *   2. 0.62s ~ 4.75s  左中依次浮现《樱之诗》开篇《春与修罗·序》三句中日双语诗句，4.75s ~ 5.40s 整体柔和淡出
+ *   3. 5.32s ~ 6.14s  镜头落定瞬间绽放纯净白光（White Bloom Flash）
+ *   4. 5.52s ~ 6.42s  白光中浮现个人主页主体（头像、HAKUOKI 菱形底线徽标、副标题与简介卡片）
+ *   5. LOBBY 定格态   点击头像主体卡片（或屏幕任意处）→ 点击处双菱形冲击波 + 双翼斜切快门合拢锁扣并向两侧弹开进入主页
+ *   * 若在镜头下移途中提前点击屏幕，与游戏一致：直接快进触发白光并显出主页头像主体；再点一次开门进站。
+ */
+import { homePortfolioIntroSettings as settings } from "@/config/homePortfolioIntro";
+import "@/styles/arcaea-intro.css";
+
+interface Props {
+	initialHome?: boolean;
+}
+
+const { initialHome = false } = Astro.props;
+const hero = settings.heroSubject;
+const defaultPreset =
+	settings.presets.find((preset) => preset.id === settings.defaultPresetId) ?? settings.presets[0];
+
+const presetCssVars = (preset: typeof defaultPreset) =>
+	[
+		`--arc-sky:${preset.sky}`,
+		`--arc-accent:${preset.accent}`,
+		`--arc-highlight:${preset.highlight}`,
+		`--arc-shutter-a:${preset.shutterA}`,
+		`--arc-shutter-b:${preset.shutterB}`,
+		`--arc-shutter-trim:${preset.shutterTrim}`,
+		`--arc-card-bg:${preset.cardBg}`,
+		`--arc-card-ink:${preset.cardInk}`,
+	].join(";");
+
+// 缓升的空灵光尘微粒（与向下移动的镜头形成反向空间参照，增强下降体感）
+let seed = 0x60a9caea;
+const nextRand = () => {
+	seed = (seed * 1664525 + 1013904223) >>> 0;
+	return seed / 4294967296;
+};
+const motes = Array.from({ length: 18 }, (_, idx) => ({
+	x: Math.round(5 + nextRand() * 90),
+	y: Math.round(10 + nextRand() * 86),
+	size: (0.45 + nextRand() * 0.75).toFixed(2),
+	dur: Math.round(7000 + nextRand() * 7000),
+	delay: Math.round(nextRand() * -12000),
+	hollow: idx % 3 === 0,
+}));
+
+const rootClass = ["arc-intro", initialHome ? "arc-intro--boot" : "is-complete"];
+---
+
+<section
+	id="home-portfolio-intro"
+	class:list={rootClass}
+	style={`${presetCssVars(defaultPreset)};--arc-t:1;`}
+	data-enabled-storage-key={settings.enabledStorageKey}
+	data-seen-session-key={settings.seenSessionKey}
+	data-preset-storage-key={settings.presetStorageKey}
+	data-last-preset-session-key={settings.lastPresetSessionKey}
+	data-default-preset={settings.defaultPresetId}
+	data-preset={defaultPreset.id}
+	data-presets={JSON.stringify(settings.presets)}
+	data-auto-enter={settings.autoEnterMs}
+	data-phase={initialHome ? "boot" : "complete"}
+	role="dialog"
+	aria-modal="true"
+	aria-label="首页开场界面"
+	aria-hidden={initialHome ? "false" : "true"}
+>
+	<div class="arc-stage" data-arc-tap-zone>
+		<!-- L0 竖幅全景镜头缓降层（高空 → 圣堂地面） -->
+		<div class="arc-pan-viewport" data-depth="0.14">
+			<div class="arc-pan-track">
+				<img
+					class="arc-pan-img"
+					data-arc-panorama
+					src={defaultPreset.panorama}
+					alt=""
+					decoding="async"
+					fetchpriority="high"
+				/>
+				<div class="arc-pan-vignette"></div>
+			</div>
+		</div>
+
+		<!-- L1 反向缓升的晶尘光点层 -->
+		<div class="arc-layer arc-layer--motes" data-depth="0.34" aria-hidden="true">
+			{motes.map((m) => (
+				<span
+					class:list={["arc-mote", m.hollow && "arc-mote--hollow"]}
+					style={`left:${m.x}%;top:${m.y}%;--ms:${m.size};--md:${m.dur}ms;--mdelay:${m.delay}ms;`}
+				></span>
+			))}
+		</div>
+
+		<!-- L2 下移途中依次浮现并在落定前淡出的三句日文-中文序诗（《樱之诗》开篇《春与修罗·序》） -->
+		<div class="arc-stanzas">
+			{settings.stanzas.map((stanza, index) => (
+				<div
+					class="arc-stanza"
+					style={`--sd:${620 + index * 1140}ms;--stanza-idx:${index}`}
+				>
+					<p class="arc-stanza-ja" lang="ja">{stanza.ja}</p>
+					<p class="arc-stanza-zh" lang="zh-CN">{stanza.zh}</p>
+				</div>
+			))}
+		</div>
+
+		<!-- L3 镜头落定瞬间的纯净白光绽放层（复刻 00:15.5 白光闪现主体） -->
+		<div class="arc-bloom" aria-hidden="true"></div>
+
+		<!-- L4 白光后浮现的「个人主页主体（头像等）」 -->
+		<div class="arc-layer arc-layer--ui" data-depth="0.06">
+			<!-- 白光后浮现的个人主页主体（精致棱镜星轨头像框 + Arcaea 菱形底线标题 + 副标题 + 点击进站） -->
+			<div class="arc-hero-wrap">
+				<button type="button" class="arc-hero-card" data-arc-action="enter" aria-label={`进入 ${hero.name} 的个人主页`}>
+					<span class="arc-hero-prism-bg" aria-hidden="true"></span>
+					<div class="arc-hero-avatar-shell">
+						<svg class="arc-hero-astrolabe" viewBox="0 0 136 136" aria-hidden="true">
+							<g class="arc-astrolabe-frame">
+								<rect
+									class="arc-astrolabe-diamond"
+									x="21"
+									y="21"
+									width="94"
+									height="94"
+									rx="2.5"
+									transform="rotate(45 68 68)"
+								/>
+								<polygon class="arc-astrolabe-gem" points="68,4.2 70.6,6.8 68,9.4 65.4,6.8" />
+								<polygon class="arc-astrolabe-gem" points="68,126.6 70.6,129.2 68,131.8 65.4,129.2" />
+								<polygon class="arc-astrolabe-gem arc-astrolabe-gem--side" points="129.2,65.6 131.6,68 129.2,70.4 126.8,68" />
+								<polygon class="arc-astrolabe-gem arc-astrolabe-gem--side" points="6.8,65.6 9.2,68 6.8,70.4 4.4,68" />
+							</g>
+							<circle class="arc-astrolabe-orbit arc-astrolabe-orbit--outer" cx="68" cy="68" r="60.5" />
+							<circle class="arc-astrolabe-orbit arc-astrolabe-orbit--inner" cx="68" cy="68" r="54.5" />
+						</svg>
+						<div class="arc-hero-avatar-bezel">
+							<img
+								class="arc-hero-avatar"
+								src={hero.avatar}
+								alt={`${hero.name} 头像`}
+								decoding="async"
+								fetchpriority="high"
+							/>
+						</div>
+					</div>
+
+					<div class="arc-hero-emblem">
+						<h1 class="arc-hero-name">{hero.name}</h1>
+						<div class="arc-hero-rule" aria-hidden="true">
+							<span class="arc-hero-rule-gem"></span>
+							<span class="arc-hero-rule-line"></span>
+							<span class="arc-hero-rule-gem"></span>
+						</div>
+						<p class="arc-hero-subtitle" lang="ja">{hero.subtitle}</p>
+					</div>
+
+					<div class="arc-hero-enter">
+						<span class="arc-start-gem" aria-hidden="true"></span>
+						<span class="arc-hero-enter-text">{hero.tapPrompt}</span>
+						<span class="arc-start-gem" aria-hidden="true"></span>
+					</div>
+				</button>
+			</div>
+		</div>
+
+		<!-- 点击位置的双层菱形冲击波涟漪 -->
+		<div class="arc-ripple" aria-hidden="true">
+			<span class="arc-ripple-ring arc-ripple-ring--a"></span>
+			<span class="arc-ripple-ring arc-ripple-ring--b"></span>
+		</div>
+	</div>
+
+	<!-- 标志性 Arcaea 双翼斜切机械快门：接缝穿过 (56%,0%) -> (50%,50%) -> (44%,100%) -->
+	<div class="arc-shutter" aria-hidden="true">
+		<div class="arc-wing arc-wing--left">
+			<svg class="arc-wing-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+				<line class="arc-seam-glow" x1="56" y1="0" x2="44" y2="100" vector-effect="non-scaling-stroke" />
+				<line class="arc-seam-sub" x1="53.6" y1="0" x2="41.6" y2="100" vector-effect="non-scaling-stroke" />
+				<polyline class="arc-seam-sub" points="0,16 14,16 22,0" vector-effect="non-scaling-stroke" />
+				<polyline class="arc-seam-sub" points="0,84 18,84 12,100" vector-effect="non-scaling-stroke" />
+			</svg>
+		</div>
+		<div class="arc-wing arc-wing--right">
+			<svg class="arc-wing-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+				<line class="arc-seam-glow" x1="56" y1="0" x2="44" y2="100" vector-effect="non-scaling-stroke" />
+				<line class="arc-seam-sub" x1="58.4" y1="0" x2="46.4" y2="100" vector-effect="non-scaling-stroke" />
+				<polyline class="arc-seam-sub" points="100,18 84,18 78,0" vector-effect="non-scaling-stroke" />
+				<polyline class="arc-seam-sub" points="100,82 82,82 88,100" vector-effect="non-scaling-stroke" />
+			</svg>
+		</div>
+		<div class="arc-shutter-lock">
+			<span class="arc-lock-outer"></span>
+			<span class="arc-lock-inner"></span>
+		</div>
+	</div>
+</section>
+
+<script is:inline data-swup-ignore-script>
+	(() => {
+		const win = window;
+		if (win.__arcaeaOpeningBound) return;
+		win.__arcaeaOpeningBound = true;
+
+		// ---- 时间轴常量（ms） ----------------------------------------------------
+		const DESCENT_SETTLE_MS = 5650; // 镜头下移完成并触发白光+头像主体浮现的时刻
+		const SHUTTER_SWAP_MS = 480; // 双翼快门完全闭合锁死、背后切换主页的时刻
+		const SHUTTER_TOTAL_MS = 1040; // 双翼快门向两侧完全弹开的总时长
+
+		const getRoot = () => document.getElementById("home-portfolio-intro");
+		const first = getRoot();
+		if (!first) return;
+		const enabledKey = first.dataset.enabledStorageKey;
+		const seenKey = first.dataset.seenSessionKey;
+		const presetKey = first.dataset.presetStorageKey;
+		const lastPresetKey = first.dataset.lastPresetSessionKey;
+		const defaultPresetId = first.dataset.defaultPreset || "random";
+		const autoEnterMs = Number(first.dataset.autoEnter || 0);
+		let presets = [];
+		try {
+			presets = JSON.parse(first.dataset.presets || "[]");
+		} catch {
+			presets = [];
+		}
+
+		const store = {
+			get(area, key) {
+				try {
+					return win[area].getItem(key);
+				} catch {
+					return null;
+				}
+			},
+			set(area, key, value) {
+				try {
+					win[area].setItem(key, value);
+				} catch {
+					/* 隐私模式忽略 */
+				}
+			},
+		};
+
+		const reducedMotion = win.matchMedia("(prefers-reduced-motion: reduce)");
+		let phase = first.dataset.phase || "complete";
+		let token = 0;
+		let timers = [];
+		let wasHome = false;
+		let navbarAnimation = null;
+		let forceHandled = false;
+		const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+		let rafId = 0;
+
+		const isHome = () => (win.location.pathname.replace(/\/+$/, "") || "/") === "/";
+		const isEnabled = () => store.get("localStorage", enabledKey) !== "0";
+		const hasSeen = () => win.__arcaeaOpeningSeen === true || store.get("sessionStorage", seenKey) === "1";
+		const markSeen = () => {
+			win.__arcaeaOpeningSeen = true;
+			store.set("sessionStorage", seenKey, "1");
+		};
+		const scaled = (ms) => (reducedMotion.matches ? Math.min(ms, 260) : ms);
+		const later = (fn, ms) => {
+			const id = win.setTimeout(fn, ms);
+			timers.push(id);
+			return id;
+		};
+		const clearTimers = () => {
+			timers.forEach((id) => win.clearTimeout(id));
+			timers = [];
+		};
+
+		const setPhase = (root, next) => {
+			phase = next;
+			root.dataset.phase = next;
+		};
+
+		// ---- 切换 Arcaea Wiki 竖幅全景场景与色调（默认三套随机，避免连出同款） ---
+		const pickRandomPreset = () => {
+			if (presets.length === 0) return null;
+			if (presets.length === 1) return presets[0];
+			const lastId = store.get("sessionStorage", lastPresetKey);
+			const candidates = presets.filter((item) => item.id !== lastId);
+			const pool = candidates.length > 0 ? candidates : presets;
+			return pool[Math.floor(Math.random() * pool.length)];
+		};
+		const applyPreset = (root, id) => {
+			const wanted = id || defaultPresetId;
+			const preset =
+				wanted === "random"
+					? pickRandomPreset()
+					: presets.find((item) => item.id === wanted) || pickRandomPreset() || presets[0];
+			if (!preset) return;
+			store.set("sessionStorage", lastPresetKey, preset.id);
+			root.style.setProperty("--arc-sky", preset.sky);
+			root.style.setProperty("--arc-accent", preset.accent);
+			root.style.setProperty("--arc-highlight", preset.highlight);
+			root.style.setProperty("--arc-shutter-a", preset.shutterA);
+			root.style.setProperty("--arc-shutter-b", preset.shutterB);
+			root.style.setProperty("--arc-shutter-trim", preset.shutterTrim);
+			root.style.setProperty("--arc-card-bg", preset.cardBg);
+			root.style.setProperty("--arc-card-ink", preset.cardInk);
+			root.dataset.preset = preset.id;
+			const panImg = root.querySelector("[data-arc-panorama]");
+			if (panImg instanceof HTMLImageElement && panImg.getAttribute("src") !== preset.panorama) {
+				panImg.setAttribute("src", preset.panorama);
+			}
+		};
+		const syncPreset = (root) => applyPreset(root, store.get("localStorage", presetKey) || defaultPresetId);
+
+		// ---- 顶栏 WAAPI 揭示与页面滚动锁 --------------------------------------
+		const cancelNavbar = (navbar) => {
+			if (navbarAnimation) {
+				const anim = navbarAnimation;
+				navbarAnimation = null;
+				anim.cancel();
+			}
+			navbar?.classList.remove("home-intro-navbar-revealing");
+		};
+		const revealNavbar = (navbar) => {
+			navbar.classList.add("home-intro-navbar-revealing");
+			const animation = navbar.animate(
+				[
+					{ opacity: 0, transform: "translate3d(0, -135%, 0)" },
+					{ opacity: 0.78, transform: "translate3d(0, -20%, 0)", offset: 0.66 },
+					{ opacity: 1, transform: "translate3d(0, 0, 0)" },
+				],
+				{
+					duration: reducedMotion.matches ? 200 : 860,
+					easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+					fill: "both",
+				},
+			);
+			navbarAnimation = animation;
+			animation.onfinish = () => {
+				if (navbarAnimation !== animation) return;
+				navbarAnimation = null;
+				navbar.classList.remove("home-intro-navbar-reset", "home-intro-navbar-revealing");
+				animation.cancel();
+			};
+		};
+		const lockPage = (locked) => {
+			const html = document.documentElement;
+			const navbar = document.getElementById("top-row");
+			if (locked) {
+				cancelNavbar(navbar);
+				html.classList.add("home-portfolio-intro-active");
+				document.body.classList.add("home-portfolio-intro-active");
+				return;
+			}
+			const wasLocked = html.classList.contains("home-portfolio-intro-active");
+			cancelNavbar(navbar);
+			html.classList.remove("home-portfolio-intro-active");
+			document.body.classList.remove("home-portfolio-intro-active");
+			navbar?.classList.remove("home-intro-navbar-boot");
+			if (navbar && wasLocked) revealNavbar(navbar);
+		};
+
+		const notifyComplete = (root) => {
+			win.dispatchEvent(new CustomEvent("home-portfolio-intro-complete", { detail: { intro: root } }));
+		};
+
+		// ---- 资源解码等待 ------------------------------------------------------
+		const waitImage = (img) => {
+			if (img.complete) {
+				return typeof img.decode === "function" ? img.decode().catch(() => undefined) : Promise.resolve();
+			}
+			return new Promise((resolve) => {
+				img.addEventListener("load", resolve, { once: true });
+				img.addEventListener("error", resolve, { once: true });
+			});
+		};
+		const waitAssets = (root) =>
+			Promise.race([
+				Promise.all(Array.from(root.querySelectorAll("img")).map(waitImage)),
+				new Promise((resolve) => win.setTimeout(resolve, 1800)),
+			]);
+
+		// ---- 阻尼景深视差循环 --------------------------------------------------
+		const onPointer = (event) => {
+			pointer.tx = (event.clientX / win.innerWidth) * 2 - 1;
+			pointer.ty = (event.clientY / win.innerHeight) * 2 - 1;
+		};
+		const frame = () => {
+			const root = getRoot();
+			if (!root || phase === "complete") {
+				rafId = 0;
+				return;
+			}
+			const active =
+				!reducedMotion.matches && (phase === "descending" || phase === "lobby");
+			const tx = active ? pointer.tx : 0;
+			const ty = active ? pointer.ty : 0;
+			pointer.x += (tx - pointer.x) * 0.07;
+			pointer.y += (ty - pointer.y) * 0.07;
+			const amp = win.innerWidth < 769 ? 10 : 24;
+			root.querySelectorAll("[data-depth]").forEach((node) => {
+				const depth = Number(node.getAttribute("data-depth") || 0);
+				const dx = (-pointer.x * depth * amp).toFixed(2);
+				const dy = (-pointer.y * depth * amp).toFixed(2);
+				node.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+			});
+			rafId = win.requestAnimationFrame(frame);
+		};
+		const startLoop = () => {
+			if (!rafId) rafId = win.requestAnimationFrame(frame);
+		};
+		const stopLoop = () => {
+			if (rafId) win.cancelAnimationFrame(rafId);
+			rafId = 0;
+		};
+
+		const spawnRipple = (root, x, y) => {
+			const ripple = root.querySelector(".arc-ripple");
+			if (!(ripple instanceof HTMLElement)) return;
+			ripple.style.left = `${x}px`;
+			ripple.style.top = `${y}px`;
+			ripple.classList.remove("is-active");
+			void ripple.offsetWidth;
+			ripple.classList.add("is-active");
+		};
+
+		// ---- 核心演出状态机 ----------------------------------------------------
+		const complete = (root, alreadyUnlocked = false) => {
+			token += 1;
+			clearTimers();
+			stopLoop();
+			root.classList.remove(
+				"arc-intro--boot",
+				"is-preparing",
+				"is-run",
+				"is-lobby",
+				"is-fast-settled",
+				"is-shutter-closing",
+				"is-shutter-opening",
+				"is-stage-hidden",
+			);
+			root.classList.add("is-complete");
+			root.setAttribute("aria-hidden", "true");
+			root.inert = true;
+			setPhase(root, "complete");
+			if (!alreadyUnlocked) {
+				lockPage(false);
+				notifyComplete(root);
+			}
+		};
+
+		const settleHeroLobby = (root, current, fastForward = false) => {
+			if (current !== token) return;
+			if (fastForward) {
+				root.classList.remove("is-fast-settled");
+				void root.offsetWidth;
+				root.classList.add("is-fast-settled");
+			}
+			root.classList.add("is-lobby");
+			setPhase(root, "lobby");
+			const heroBtn = root.querySelector(".arc-hero-card");
+			if (heroBtn instanceof HTMLElement) heroBtn.focus({ preventScroll: true });
+			if (autoEnterMs > 0 && !reducedMotion.matches) {
+				later(() => {
+					if (current === token && phase === "lobby") {
+						triggerShutter(root, win.innerWidth / 2, win.innerHeight / 2);
+					}
+				}, autoEnterMs);
+			}
+		};
+
+		const play = async (root, { force = false, seen = true } = {}) => {
+			clearTimers();
+			if (!isEnabled() || (!force && hasSeen())) {
+				complete(root);
+				return;
+			}
+			if (seen) markSeen();
+			const current = ++token;
+			root.inert = false;
+			root.setAttribute("aria-hidden", "false");
+			root.classList.remove(
+				"is-complete",
+				"is-run",
+				"is-lobby",
+				"is-fast-settled",
+				"is-shutter-closing",
+				"is-shutter-opening",
+				"is-stage-hidden",
+			);
+			root.classList.add("is-preparing");
+			setPhase(root, "preparing");
+			lockPage(true);
+			startLoop();
+			await waitAssets(root);
+			if (current !== token || !isHome()) return;
+			root.classList.remove("arc-intro--boot", "is-preparing");
+			void root.offsetWidth;
+			root.classList.add("is-run");
+			if (reducedMotion.matches) {
+				settleHeroLobby(root, current, true);
+				return;
+			}
+			setPhase(root, "descending");
+			later(() => settleHeroLobby(root, current, false), scaled(DESCENT_SETTLE_MS));
+		};
+
+		/**
+		 * 点击主页主体（或任意处）后的双翼斜切机械快门进站：
+		 *   1) 点击处绽放菱形冲击波，左右快门沿 (56%→44%) 合拢并在中心锁扣闪光
+		 *   2) 快门遮满全屏瞬间隐藏开场舞台、解锁下方真实主页与顶栏
+		 *   3) 双翼快门向两侧顺滑拉开，无缝进入个人主页
+		 */
+		const triggerShutter = (root, tapX, tapY) => {
+			if (phase !== "lobby" && phase !== "descending") return;
+			clearTimers();
+			const current = token;
+			spawnRipple(root, tapX, tapY);
+			root.classList.remove("is-shutter-opening");
+			root.classList.add("is-shutter-closing");
+			setPhase(root, "shutter-close");
+
+			if (reducedMotion.matches) {
+				later(() => {
+					if (current === token) complete(root);
+				}, 240);
+				return;
+			}
+
+			later(() => {
+				if (current !== token) return;
+				root.classList.add("is-stage-hidden");
+				root.classList.remove("is-shutter-closing");
+				root.classList.add("is-shutter-opening");
+				setPhase(root, "shutter-open");
+				lockPage(false);
+				notifyComplete(root);
+
+				later(() => {
+					if (current !== token) return;
+					complete(root, true);
+				}, scaled(SHUTTER_TOTAL_MS - SHUTTER_SWAP_MS));
+			}, scaled(SHUTTER_SWAP_MS));
+		};
+
+		// ---- 交互事件绑定 ------------------------------------------------------
+		document.addEventListener("click", (event) => {
+			const root = getRoot();
+			const target = event.target instanceof Element ? event.target : null;
+			if (!root || !target || !root.contains(target)) return;
+
+			if (target.closest('[data-arc-action="enter"]')) {
+				triggerShutter(root, event.clientX || win.innerWidth / 2, event.clientY || win.innerHeight / 2);
+				return;
+			}
+
+			// 点击舞台空白处：
+			// - 若镜头尚在下移途中（descending），与 Arcaea 游戏一致：快进到白光并浮现主页头像主体
+			// - 若主页头像主体已出现（lobby），触发双翼快门开门进入主页
+			if (target.closest("[data-arc-tap-zone]")) {
+				if (phase === "descending") {
+					clearTimers();
+					settleHeroLobby(root, token, true);
+				} else if (phase === "lobby") {
+					triggerShutter(root, event.clientX || win.innerWidth / 2, event.clientY || win.innerHeight / 2);
+				}
+			}
+		});
+
+		document.addEventListener("keydown", (event) => {
+			const root = getRoot();
+			if (!root || (phase !== "lobby" && phase !== "descending")) return;
+			if (event.key === "Escape") {
+				event.preventDefault();
+				triggerShutter(root, win.innerWidth / 2, win.innerHeight / 2);
+			}
+		});
+		win.addEventListener("pointermove", onPointer, { passive: true });
+		document.addEventListener("visibilitychange", () => {
+			const root = getRoot();
+			root?.classList.toggle("is-hidden-tab", document.hidden);
+		});
+
+		const readForceParam = () => {
+			if (forceHandled) return null;
+			forceHandled = true;
+			const value = new URLSearchParams(win.location.search).get("intro");
+			return value === "1";
+		};
+
+		const sync = () => {
+			const root = getRoot();
+			if (!root) return;
+			const onHome = isHome();
+			if (onHome && !wasHome) {
+				const force = readForceParam();
+				if (force) {
+					syncPreset(root);
+					void play(root, { force: true, seen: false });
+				} else if (!isEnabled() || hasSeen()) {
+					complete(root);
+				} else {
+					syncPreset(root);
+					void play(root);
+				}
+			} else if (!onHome && phase !== "complete") {
+				complete(root);
+			}
+			wasHome = onHome;
+		};
+		const scheduleSync = () => win.requestAnimationFrame(sync);
+
+		win.addEventListener("home-portfolio-intro-settings-change", (event) => {
+			const root = getRoot();
+			if (!root) return;
+			const detail = event instanceof CustomEvent ? event.detail || {} : {};
+			if (detail.presetId) applyPreset(root, detail.presetId);
+			if (detail.enabled === false) {
+				if (phase !== "complete") complete(root);
+				return;
+			}
+			if (detail.replay) {
+				if (isHome()) void play(root, { force: true, seen: false });
+				else win.location.href = "/?intro=1";
+			}
+		});
+
+		document.addEventListener("swup:page:view", scheduleSync);
+		document.addEventListener("swup:content:replace", scheduleSync);
+		win.addEventListener("pageshow", scheduleSync);
+		const bindSwup = () => {
+			if (!win.swup?.hooks || win.__arcaeaOpeningSwupBound) return;
+			win.__arcaeaOpeningSwupBound = true;
+			win.swup.hooks.on("page:view", scheduleSync);
+		};
+		bindSwup();
+		win.setTimeout(bindSwup, 500);
+		scheduleSync();
+	})();
+</script>

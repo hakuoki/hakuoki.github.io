@@ -1,0 +1,13 @@
+---
+import MainGridLayout from '@/layouts/MainGridLayout.astro';
+import { getEntry, render } from 'astro:content';
+import Markdown from '@/components/common/Markdown.astro';
+const entry = await getEntry('spec', 'cv');
+if (!entry) throw new Error('Missing src/content/spec/cv.md');
+const { Content } = await render(entry);
+---
+<MainGridLayout title="学术履历">
+  <section class="card-base p-6 md:p-8">
+    <Markdown class="markdown"><Content /></Markdown>
+  </section>
+</MainGridLayout>

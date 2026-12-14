@@ -1,10 +1,24 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
 .DS_Store
-Thumbs.db
-db.json
-*.log
-node_modules/*
-!node_modules/@reimujs/
-node_modules/@reimujs/hexo-renderer-markdown-it-plus/node_modules/*
-public/
-.deploy*/
-_multiconfig.yml
+
+# jetbrains setting folder
+.idea/

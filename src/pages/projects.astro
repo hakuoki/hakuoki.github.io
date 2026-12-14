@@ -1,0 +1,11 @@
+---
+import MainGridLayout from '@/layouts/MainGridLayout.astro';
+import ProjectFilter from '@/components/react/ProjectFilter';
+---
+<MainGridLayout title="作品集">
+  <section class="card-base p-6 md:p-8">
+    <h1 class="text-3xl font-bold mb-4">作品集</h1>
+    <p class="mb-6">记录正在做的事情。更多作品会在整理后补充。</p>
+    <ProjectFilter client:load />
+  </section>
+</MainGridLayout>
